@@ -1,4 +1,4 @@
-# Student Academic Risk Prediction — Real World Application
+# Student Academic Risk Prediction - Real World Application
 
 This wraps the trained ML model from the Week 2 portfolio project into a
 real-world application with a **FastAPI backend** (serves the model) and a
