@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Academic Risk Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6f9; }
+        .form-card { border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .feature-icon { font-size: 1.5rem; color: #6c757d; }
+        .risk-badge { font-size: 1.1rem; padding: 0.6rem 1.2rem; border-radius: 8px; }
+        .risk-low { background: #d1e7dd; color: #0f5132; }
+        .risk-medium { background: #fff3cd; color: #664d03; }
+        .risk-high { background: #f8d7da; color: #842029; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary px-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <i class="bi bi-shield-check me-2"></i>
+                <span>Student Risk Predictor</span>
+            </a>
+            <a href="{{ url_for('health') }}" class="btn btn-light btn-sm ms-auto">
+                <i class="bi bi-heart-pulse me-1"></i>API Health
+            </a>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card form-card p-4 mb-5">
+                    <h2 class="mb-4 text-center">
+                        <i class="bi bi-person-badge me-2"></i>Assess Academic Risk
+                    </h2>
+                    <p class="text-muted text-center mb-4">
+                        Enter the student's details below to predict whether they are at academic risk.
+                    </p>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" novalidate>
+                        <div class="row g-3">
+                            <!-- Study Hours -->
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-clock feature-icon"></i> Study Hours / week</label>
+                                <input type="number" name="Study_Hours" class="form-control" step="0.1" min="0" max="24"
+                                       value="{{ form.Study_Hours if form else 3.5 }}" required>
+                            </div>
+                            <!-- Attendance -->
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-calendar-check feature-icon"></i> Attendance (classes)</label>
+                                <input type="number" name="Attendance" class="form-control" step="1" min="0" max="200"
+                                       value="{{ form.Attendance if form else 80 }}" required>
+                            </div>
+                            <!-- Assignment Completion -->
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-file-earmark-check feature-icon"></i> Assignment Completion (%)</label>
+                                <input type="number" name="Assignment_Completion" class="form-control" step="0.1" min="0" max="100"
+                                       value="{{ form.Assignment_Completion if form else 75 }}" required>
+                            </div>
+                            <!-- Previous Score -->
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-trophy feature-icon"></i> Previous Score (%)</label>
+                                <input type="number" name="Previous_Score" class="form-control" step="0.1" min="0" max="100"
+                                       value="{{ form.Previous_Score if form else 70 }}" required>
+                            </div>
+                            <!-- Sleep Hours -->
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-moon feature-icon"></i> Sleep Hours / night</label>
+                                <input type="number" name="Sleep_Hours" class="form-control" step="0.1" min="0" max="24"
+                                       value="{{ form.Sleep_Hours if form else 7 }}" required>
+                            </div>
+                            <!-- Internet Access -->
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-wifi feature-icon"></i> Internet Access</label>
+                                <select name="Internet_Access" class="form-select">
+                                    <option value="Yes" {{ 'selected' if (form and form.Internet_Access == 'Yes') else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if (form and form.Internet_Access == 'No') else '' }}>No</option>
+                                </select>
+                            </div>
+                            <!-- Part Time Job -->
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-briefcase feature-icon"></i> Part-Time Job</label>
+                                <select name="Part_Time_Job" class="form-select">
+                                    <option value="No" {{ 'selected' if (form and form.Part_Time_Job == 'No') else '' }}>No</option>
+                                    <option value="Yes" {{ 'selected' if (form and form.Part_Time_Job == 'Yes') else '' }}>Yes</option>
+                                </select>
+                            </div>
+                            <!-- Commute Minutes -->
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-compass feature-icon"></i> Commute (minutes/day)</label>
+                                <input type="number" name="Commute_Minutes" class="form-control" step="1" min="0" max="300"
+                                       value="{{ form.Commute_Minutes if form else 30 }}" required>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-magic me-2"></i>Predict Risk
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-muted py-4 border-top">
+        <div class="container small">
+            COMP50056 Advanced Machine Learning &mdash; Portfolio Project Week 2 &bull; FastAPI + Flask
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
